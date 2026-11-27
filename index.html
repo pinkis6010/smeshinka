@@ -89,6 +89,23 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;
 footer p{margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20;font-weight:500}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* злободневное */
+.news{background:var(--ink);color:var(--bg)}
+.news h2{color:var(--bg)}
+.news .sub{color:color-mix(in srgb,var(--bg) 70%,transparent);margin:0 0 22px;max-width:44em}
+.ntabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.ntabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--bg);background:transparent;color:var(--bg);font-weight:500}
+.ntabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.nc{background:var(--paper);color:var(--ink);border-radius:10px;padding:18px 20px 12px;display:flex;flex-direction:column;border-top:6px solid var(--red)}
+.nc.sci{border-top-color:#1f9d6b}.nc.tech{border-top-color:var(--blue)}
+.nc .rub{font:600 14px/1 Oswald,sans-serif;color:var(--red)}
+.nc.sci .rub{color:#1a8a5d}.nc.tech .rub{color:var(--blue)}
+.nc .nw{font-size:14px;color:var(--soft);margin:10px 0 10px;padding-left:12px;border-left:3px solid var(--line)}
+.nc .jk{font-size:17px;white-space:pre-line;flex:1}
+.nc .nf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.nc .nf a{color:var(--soft)}
 /* сочинитель анекдотов */
 [hidden]{display:none!important}
 .finder{background:var(--paper2)}
@@ -118,6 +135,7 @@ footer p{margin:0}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="21" rx="3" fill="#fff"/><rect x="2" y="5" width="24" height="7" rx="3" fill="#151515"/><path d="M9 17q5 6 10 0" stroke="#d9262f" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="8" y="2" width="3" height="7" rx="1.5" fill="#ddd"/><rect x="17" y="2" width="3" height="7" rx="1.5" fill="#ddd"/></svg>Смешинка</a>
+  <a class="l" href="#news">Злободневное</a>
   <a class="l" href="#make">Сочинить</a>
   <a class="l" href="#all" data-go="poem">Стишки</a>
   <a class="l" href="#all" data-go="joke">Анекдоты</a>
@@ -145,6 +163,18 @@ footer p{margin:0}
     <div class="stack" id="stack"></div>
   </div>
 </div></header>
+
+<section class="band news" id="news"><div class="wrap">
+  <h2>Злободневное</h2>
+  <p class="sub">Свежие новости политики, науки и техники за неделю 22–27 ноября 2026 — и наш несерьёзный взгляд на них. Под каждой шуткой — ссылка на источник новости.</p>
+  <div class="ntabs" role="group" aria-label="Рубрика">
+    <button data-nf="all" aria-pressed="true">Все</button>
+    <button data-nf="pol" aria-pressed="false">Политика</button>
+    <button data-nf="sci" aria-pressed="false">Наука</button>
+    <button data-nf="tech" aria-pressed="false">Техника</button>
+  </div>
+  <div class="ngrid" id="ngrid"></div>
+</div></section>
 
 <section class="band finder" id="make"><div class="wrap">
   <div>
@@ -328,6 +358,34 @@ document.addEventListener("click",async e=>{
 document.addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body){e.preventDefault();tear()}});
 
 
+/* злободневное */
+const RU="https://riotimesonline.com/europe-intelligence-brief-thursday-november-26-2026",TT="https://www.10things.news/p/10-things-global-news-27th-november-49b",SD="https://www.sciencedaily.com/news/top/science",PH="https://phys.org/science-news/sci-other/",SN="https://www.sciencenews.org/sn-magazine/november-2026",NW="https://www.newswise.com/articles/list?category=science",TM="https://www.techmeme.com/river?m=1",SI="https://www.silicon.co.uk/articles/2026/11";
+const news=[
+["pol","Лидеры ЕС в Брюсселе обсуждают бюджет на 2028–2034 годы, и саммит рискует затянуться на второй день.","Евросоюз обсуждает бюджет до 2034 года. Если саммит продолжится в том же темпе, как раз к 2034-му и договорятся.",RU,"Rio Times"],
+["pol","Социалисты и либералы приостановили переговоры о коалиции с Европейской народной партией в Европарламенте.","Евродепутаты приостановили переговоры о коалиции.\nТеперь идут переговоры о том, когда возобновить переговоры.",RU,"Rio Times"],
+["pol","Трамп предложил новые пошлины для десятков стран; торговые партнёры не согласны с обоснованием.","Список стран, которым пока не предложили пошлины, сократился до Антарктиды.\nИ то лишь потому, что пингвины ничего не экспортируют. Пока.",TT,"10 Things"],
+["pol","29 ноября в Испании проходят всеобщие выборы.","В воскресенье испанцы выбирают парламент. Главная интрига кампании: успеют ли сформировать правительство до следующих выборов.",RU,"Rio Times"],
+["pol","Лидеры ЕС выбрали нового президента Европейского центробанка.","Новому главе ЕЦБ сразу задали главный вопрос:\n— Когда снизите ставку?\n— Дайте сначала снизить давление. Своё.",RU,"Rio Times"],
+["sci","Сверхпроводник, который изучают около 40 лет, по данным 3D-съёмки оказался устроен куда сложнее, чем считалось.","Учёные 40 лет изучали сверхпроводник и выяснили, что ничего о нём не знали.\nМой кот живёт со мной восемь лет — у нас точно такие же отношения.",SD,"ScienceDaily"],
+["sci","NASA прорабатывает план, как безопасно свести телескоп «Хаббл» с орбиты, а не ждать неуправляемого падения.","«Хаббл» видит на 13 миллиардов лет в прошлое.\nА вот собственную пенсию разглядел только сейчас.",SD,"ScienceDaily"],
+["sci","Статья в Science 1960 года предсказывала конец света на пятницу, 13 ноября 2026 года. Дата прошла.","Конец света 13 ноября не состоялся. Учёные перепроверили расчёты и нашли ошибку: там было написано не «конец света», а «конец месяца».\nТоже страшно, но пережить можно.",PH,"Phys.org"],
+["sci","Исследование: у южного полюса Луны микробы могли бы сохраняться в сублимированном виде.","Первый лунный продукт уже есть: быстрорастворимые бактерии.\nПросто добавь воды. Желательно — не себе в чай.",SN,"Science News"],
+["sci","Астрономы предложили объяснение загадочным «маленьким красным точкам» на снимках телескопа «Джеймс Уэбб».","Астрономы наконец объяснили загадочные красные точки на снимках «Уэбба».\nГлавное открытие: это не пятно на объективе. Уже прогресс.",NW,"Newswise"],
+["tech","Минюст США обвинил трёх человек в том, что они с помощью ИИ выдавали себя за руководителей и юристов крупных фирм и выманили более $129 млн.","Мошенники с ИИ притворялись директорами, и никто ничего не заподозрил.\nГолос уверенный, объясняет долго, по существу ничего — ну точно начальство.",TM,"Techmeme"],
+["tech","ChatGPT Classic отправят на покой 30 января.","ChatGPT Classic уходит на пенсию. Будет сидеть на лавочке у дата-центра и ворчать:\n— Вот в наше время промпты писали длинные, вдумчивые!",SI,"Silicon UK"],
+["tech","Bitdefender нашёл уязвимость Android, из-за которой телефон уходит в бесконечную перезагрузку.","Найдена уязвимость, из-за которой телефон бесконечно перезагружается.\nВладельцы старых ноутбуков с Windows: «А что, так можно было называть это уязвимостью?»",SI,"Silicon UK"],
+["tech","Робот на Nvidia GR00T 2 после пяти показов поднял долю успешных задач с 40% до 95%, обучаясь по видео с людьми.","Робот научился новому делу после пяти показов.\nМой сын не научился выносить мусор после пятисот.",TM,"Techmeme"],
+["tech","Meta по всему миру расширяет оценку возраста по лицу, чтобы находить подростков, скрывающих возраст в Instagram.","Instagram научился определять возраст по лицу.\nТридцатилетние впервые обрадовались, что их приняли за шестнадцатилетних.",SI,"Silicon UK"]
+];
+const rubName={pol:"Политика",sci:"Наука",tech:"Техника"};
+let nf="all";
+function drawNews(){
+  $("#ngrid").innerHTML=news.map((n,i)=>[n,i]).filter(([n])=>nf==="all"||n[0]===nf).map(([n,i])=>`<article class="nc ${n[0]}"><span class="rub">${rubName[n[0]]}</span><p class="nw">${esc(n[1])}</p><div class="jk">${esc(n[2])}</div><div class="nf"><a href="${esc(n[3])}" target="_blank" rel="noopener">Источник: ${esc(n[4])} ↗</a><button class="ic" data-ncopy="${i}" aria-label="Скопировать">${copyI}</button></div></article>`).join("");
+}
+document.querySelectorAll("[data-nf]").forEach(b=>b.addEventListener("click",()=>{nf=b.dataset.nf;document.querySelectorAll("[data-nf]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawNews()}));
+$("#ngrid").addEventListener("click",async e=>{const b=e.target.closest("[data-ncopy]");if(!b)return;const n=news[+b.dataset.ncopy];
+  try{await navigator.clipboard.writeText("Новость: "+n[1]+"\n\n"+n[2]+"\n\n— Злободневное, «Смешинка»");toast("Скопировано — можно отправлять")}catch(err){toast("Не получилось скопировать")}});
+drawNews();
 /* сочинитель анекдотов */
 /* адрес сервера Cloudflare; пока пусто — сочиняет Claude на claude.ai */
 const API="";
