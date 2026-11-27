@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разная еРУнда. Тест.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: весёлый, тёплый, как утро с чаем
+   IDEA отрывной календарь: каждый листок — стишок или анекдот на сегодня
+   PICTURE большой календарь с кольцами и стопкой листков, листок отрывается по клику
+   COLOUR красная полоса календаря, белая бумага, чёрная краска, синий штамп-акцент
+   TYPE Oswald (цифры и заголовки, как в типографии) + Golos Text
+   LAYOUT красная полоса на всю ширину: слева заголовок и кнопки, справа календарь; ниже — подшивка всех листков */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#151515,#f3efe9);--soft:light-dark(#5b5753,#b5ada6);--red:light-dark(#d9262f,#b81f28);--redd:light-dark(#a8161e,#8c141b);--paper:light-dark(#ffffff,#211d1f);--paper2:light-dark(#f1eeea,#2b2629);--line:light-dark(#e4dfda,#3a3437);--blue:light-dark(#1f4fd1,#7da2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+nav{background:var(--redd);color:#fff;padding:12px max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.logo{font:700 24px/1 Oswald,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.logo svg{width:28px;height:28px}
+nav a.l{text-decoration:none;font-weight:500;padding:8px 2px;border-bottom:2px solid transparent}
+nav a.l:hover,nav a.l:focus-visible{border-color:#fff;outline:none}
+.hero{background:var(--red);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font:700 clamp(44px,6.4vw,84px)/1.0 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:18px;max-width:30em;margin:0 0 26px;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+button{font:inherit;cursor:pointer}
+.b{min-height:48px;padding:0 22px;border-radius:999px;border:2px solid #fff;background:#fff;color:#a8161e;font-weight:700;font-size:16px}
+.b.o{background:transparent;color:#fff}
+.b:hover{transform:translateY(-1px)}
+.b:focus-visible,.chip:focus-visible,.ic:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stats{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.stats b{display:block;font:700 40px/1 Oswald,sans-serif}
+.stats span{font-size:14px;opacity:.9}
+/* календарь */
+.cal{position:relative;max-width:520px;width:100%;justify-self:center;padding-top:22px}
+.rings{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;z-index:5;padding:0 22%}
+.rings i{width:16px;height:46px;border-radius:9px;background:linear-gradient(90deg,#8d8d8d,#f4f4f4 45%,#9a9a9a);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.stack{position:relative}
+.stack::before,.stack::after{content:"";position:absolute;left:10px;right:10px;bottom:-10px;height:100%;background:var(--paper2);border-radius:6px;z-index:0;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.stack::after{left:20px;right:20px;bottom:-19px;opacity:.8}
+.sheet{position:relative;z-index:2;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 18px 30px -18px rgba(0,0,0,.5);overflow:hidden;min-height:400px;display:flex;flex-direction:column}
+.sheet.under{position:absolute;inset:0;z-index:1}
+.sh-top{background:var(--ink);color:var(--bg);padding:24px 24px 12px;display:flex;justify-content:space-between;align-items:baseline;font:600 18px/1 Oswald,sans-serif}
+.sh-top .kind{background:var(--red);color:#fff;padding:5px 10px;border-radius:4px;font-size:15px}
+.perf{height:10px;background:radial-gradient(circle at 6px 0,transparent 4px,var(--paper) 4.5px) 0 0/14px 10px repeat-x,var(--ink)}
+.sh-body{padding:8px 28px 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:start;flex:1}
+.day{font:700 clamp(96px,14vw,150px)/.9 Oswald,Impact,sans-serif;color:var(--red);letter-spacing:-.03em}
+.wd{font:600 17px/1.2 Oswald,sans-serif;color:var(--soft);margin-top:6px}
+.sh-body h3{font:700 24px/1.1 Oswald,sans-serif;margin:16px 0 10px}
+.txt{white-space:pre-line;font-size:17px;line-height:1.55}
+.sh-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 14px 28px;border-top:1px dashed var(--line);gap:10px}
+.sh-foot span{display:flex;gap:2px}
+.sh-foot small{color:var(--soft);font-size:13px}
+.tear{animation:tear .7s cubic-bezier(.5,0,.9,.6) forwards;transform-origin:20% 0}
+@keyframes tear{30%{transform:rotate(-4deg) translateY(6px)}100%{transform:rotate(-24deg) translate(-40px,520px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tear{animation:fade .2s forwards}@keyframes fade{to{opacity:0}}.b:hover{transform:none}}
+/* подшивка */
+.tools{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 28px}
+h2{font:700 clamp(32px,4vw,48px)/1.05 Oswald,sans-serif;margin:0 0 20px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{columns:3 300px;column-gap:20px}
+.card{break-inside:avoid;margin:0 0 20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block}
+.card .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0}
+.tag{font:600 14px/1 Oswald,sans-serif;color:var(--red)}
+.tag.j{color:var(--blue)}
+.card h3{font:700 22px/1.15 Oswald,sans-serif;margin:8px 18px 6px}
+.card .txt{padding:0 18px 4px;font-size:16px}
+.card .ft{display:flex;gap:4px;padding:6px 10px 10px;justify-content:flex-end}
+.ic{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--soft);display:grid;place-items:center}
+.ic:hover{background:var(--paper2);color:var(--ink)}
+.ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2}
+.ic.on{color:var(--red)}.ic.on svg{fill:currentColor}
+.empty{padding:40px 0;color:var(--soft);font-size:18px}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer p{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20;font-weight:500}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* сочинитель анекдотов */
+[hidden]{display:none!important}
+.finder{background:var(--paper2)}
+.finder .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.finder p.sub{margin:0 0 18px;color:var(--soft);max-width:30em}
+.kwf{display:flex;flex-wrap:wrap;gap:10px}
+.kwf input{flex:1 1 220px;min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:17px "Golos Text",sans-serif;padding:0 16px}
+.kwf .b{background:var(--red);border-color:var(--red);color:#fff}
+.b[disabled]{opacity:.45;cursor:default;transform:none}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;color:var(--soft);font-size:14px}
+.hints button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px}
+.res{background:var(--paper);border-radius:12px;border:1px solid var(--line);padding:24px 26px 18px;min-height:280px;display:flex;flex-direction:column;box-shadow:0 14px 30px -22px rgba(0,0,0,.45)}
+.res .meta{display:flex;justify-content:space-between;gap:10px;font:600 15px/1 Oswald,sans-serif;color:var(--blue)}
+.res h3{font:700 26px/1.1 Oswald,sans-serif;margin:12px 0 10px}
+.res .txt{font-size:18px;flex:1}
+.res .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.res .b{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.res.busy h3::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.pen{font-size:14px;color:var(--soft);margin:14px 0 0}
+@media(max-width:860px){.finder .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.cal{max-width:560px}}
+@media(max-width:600px){.sh-body{gap:4px 16px;padding:6px 18px 16px}.day{font-size:72px}.wd{font-size:14px}.sh-body h3{margin-top:10px;font-size:21px}.txt{font-size:16px}.sheet{min-height:0}.sh-top{padding:16px 18px 10px}.sh-foot{padding:6px 10px 8px 18px}.stats{display:none}h1{font-size:40px;margin-bottom:12px}.lead{font-size:16px;margin-bottom:18px}.hero.band{padding-top:24px}nav .wrap{gap:4px 14px}.logo{font-size:20px}nav a.l{font-size:14px;padding:6px 0}.b{padding:0 18px}}
+@media(max-width:400px){nav a.l[data-go=fav],nav a.l[data-go=abs]{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="21" rx="3" fill="#fff"/><rect x="2" y="5" width="24" height="7" rx="3" fill="#151515"/><path d="M9 17q5 6 10 0" stroke="#d9262f" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="8" y="2" width="3" height="7" rx="1.5" fill="#ddd"/><rect x="17" y="2" width="3" height="7" rx="1.5" fill="#ddd"/></svg>Смешинка</a>
+  <a class="l" href="#make">Сочинить</a>
+  <a class="l" href="#all" data-go="poem">Стишки</a>
+  <a class="l" href="#all" data-go="joke">Анекдоты</a>
+  <a class="l" href="#all" data-go="abs">Абсурд</a>
+  <a class="l" href="#all" data-go="fav">Избранное</a>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>Отрывной календарь хорошего настроения</h1>
+    <p class="lead">Короткие стишки и анекдоты — по одному на листок. Отрывайте, читайте, пересылайте друзьям. Листки не кончаются.</p>
+    <div class="btns">
+      <button class="b" id="tearBtn">Оторвать листок</button>
+      <a class="b o" href="#all" style="display:inline-flex;align-items:center;text-decoration:none">Вся подшивка</a>
+    </div>
+    <div class="stats">
+      <div><b id="nP">0</b><span>стишков</span></div>
+      <div><b id="nJ">0</b><span>анекдотов</span></div>
+      <div><b id="nA">0</b><span>из них абсурдных</span></div>
+      <div><b id="nT">0</b><span>листков оторвано</span></div>
+    </div>
+  </div>
+  <div class="cal" aria-live="polite">
+    <div class="rings" aria-hidden="true"><i></i><i></i></div>
+    <div class="stack" id="stack"></div>
+  </div>
+</div></header>
+
+<section class="band finder" id="make"><div class="wrap">
+  <div>
+    <h2>Сочинить анекдот по ключевым словам</h2>
+    <p class="sub">Напишите несколько слов — про кого или про что. Claude сочинит новый анекдот, которого ещё нигде не было.</p>
+    <form class="kwf" id="kwf">
+      <input id="kw" type="text" maxlength="120" placeholder="Например: кот, понедельник, пылесос" aria-label="Ключевые слова" autocomplete="off">
+      <button class="b" type="submit" id="makeBtn">Сочинить анекдот</button>
+    </form>
+    <div class="hints">Идеи: <button data-kw="кот, понедельник">кот, понедельник</button><button data-kw="бабушка, смартфон">бабушка, смартфон</button><button data-kw="рыбалка, пингвин">рыбалка, пингвин</button><button data-kw="доктор, кофе">доктор, кофе</button></div>
+    <p class="pen" id="pen">Анекдоты сочиняет Claude прямо сейчас — каждый раз новый.</p>
+  </div>
+  <div class="res" id="res" aria-live="polite">
+    <div class="meta"><span id="rMeta">Анекдот</span><span id="rCount"></span></div>
+    <h3 id="rT">Здесь появится анекдот</h3>
+    <div class="txt" id="rX">Введите ключевые слова и нажмите «Сочинить анекдот».</div>
+    <div class="row" id="rRow" hidden><button class="b" id="again">Ещё вариант</button><button class="ic" id="rCopy" aria-label="Скопировать"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div>
+  </div>
+</div></section>
+
+<main class="band" id="all"><div class="wrap">
+  <h2>Подшивка</h2>
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Фильтр">
+      <button class="chip" data-f="all" aria-pressed="true">Всё</button>
+      <button class="chip" data-f="poem" aria-pressed="false">Стишки</button>
+      <button class="chip" data-f="joke" aria-pressed="false">Анекдоты</button>
+      <button class="chip" data-f="abs" aria-pressed="false">Абсурд</button>
+      <button class="chip" data-f="fav" aria-pressed="false">Избранное</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Стишки и часть абсурдных анекдотов сочинены специально для «Смешинки». Остальные анекдоты — народные, пересказаны своими словами.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p><b style="font:700 22px Oswald,sans-serif">Смешинка</b> — улыбка на каждый день.</p>
+  <p>Смейтесь на здоровье · 2026</p>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const P="poem",J="joke";
+const items=[
+[P,"Кот","Кот на солнце развалился,\nБудто в лужу растекался.\nЯ спросил: «Ты чем трудился?»\n«Я всё утро умывался»."],
+[P,"Понедельник","Понедельник — день тяжёлый,\nЗнает каждый, стар и мал.\nВторник тоже невесёлый…\nКто бы пятницу мне дал!"],
+[P,"Диета","С понедельника — диета!\nТвёрдо я себе сказал.\nВот уже шестое лето\nПонедельник не настал."],
+[P,"Будильник","Звенит будильник: «Встать пора!»\nЯ отвечаю: «Не сейчас».\nИ так — до самого утра…\nХотя уже девятый час."],
+[P,"Деревня","В деревне нет вай-фая,\nЗато есть лес и речка.\nА я сижу, скучая, —\nЛовлю сигнал с крылечка."],
+[P,"Ёжик","Ёж причёсываться стал —\nСломал расчёсок двадцать.\nВздохнул и твёрдо так сказал:\n«Не буду я стараться»."],
+[P,"Улитка","Улитка в гости собралась\nК соседке на обед.\nПолзла, ползла — и добралась\nСпустя всего пять лет."],
+[P,"Кофе","Чашка кофе — я проснулся,\nДве — уже бегу вперёд.\nПосле третьей оглянулся:\nОбогнал я самолёт."],
+[P,"Задачка","Задачу я решил один!\nНу, с папой. С мамой. С дедом.\nЕщё сосед наш, Константин,\nПомог перед обедом."],
+[P,"Лень","Я ленился целый день —\nУтомился от безделья.\nОтдохну, коль будет лень,\nДо второго воскресенья."],
+[P,"Зонтик","Взял я зонт — сияет солнце,\nПозабыл — и льёт стеной.\nВидно, тучка из оконца\nНаблюдает за мной."],
+[P,"Шарик","Пёс мой Шарик — молодец:\nСторожит он холодец.\nСторожит отлично, вот:\nХолодец — в его живот."],
+[P,"Математика","Дважды два — четыре, ясно.\nТрижды три — уже сложней.\nА делить — совсем ужасно:\nТорт делить на семь друзей."],
+[P,"Весна","Растаял снег — пришла весна,\nРучьи бегут по склонам.\nИ из сугроба — вот те на! —\nМой велик с телефоном."],
+[P,"Пирог","Бабушка пекла пирог,\nМне велела: «Сторожи!»\nСторожил я, сколько мог…\nКрошки, бабушка, держи."],
+[P,"Комар","Комар пищит — включаю свет,\nА комара как будто нет.\nГашу — пищит опять, нахал!\nТак до утра я и не спал."],
+[P,"Зарядка","Я делаю зарядку\nУже который год:\nШнур вставлю по порядку —\nИ телефон живёт."],
+[P,"Рыбалка","Папа рыбу ловит с ночи,\nТерпелив, как старый пень.\nНаловил ведро. Короче —\nКомаров. За целый день."],
+[J,"У врача","— Доктор, меня все игнорируют!\n— Следующий!"],
+[J,"Опоздание","— Вовочка, почему ты опять опоздал?\n— Так ведь знак висит: «Осторожно, школа». Вот я и шёл осторожно."],
+[J,"Программист","Жена программисту:\n— Сходи за хлебом, купи батон. Если будут яйца — возьми десяток.\nМуж возвращается с десятью батонами:\n— Яйца были."],
+[J,"Служба доверия","— Алло, это служба доверия?\n— Да, слушаем вас.\n— А можно вам доверить детей на выходные?"],
+[J,"Вопрос","— Почему ты всегда отвечаешь вопросом на вопрос?\n— А почему бы и нет?"],
+[J,"Объявление","«Потерялась собака. Рыжая, без хвоста, хромает на одну лапу, на левое ухо не слышит. Отзывается на кличку Счастливчик»."],
+[J,"В кафе","— Официант, у меня в супе муха!\n— Не волнуйтесь, много она не съест."],
+[J,"В библиотеке","— Мне книгу «Как стать миллионером за месяц».\n— Пожалуйста, отдел фантастики — второй стеллаж слева."],
+[J,"Оптимист","Пессимист вздыхает:\n— Хуже уже не будет.\nОптимист радостно:\n— Будет, будет!"],
+[J,"Африка","— Вовочка, назови пять животных, которые живут в Африке.\n— Три льва и два крокодила!"],
+[J,"Холодильник","Хозяин в пятый раз за вечер открыл холодильник, постоял и закрыл.\nКот с дивана: «И после этого ленивый — я?»"],
+[J,"Силы воли","— Бросить курить — это проще простого!\n— Откуда знаешь?\n— Я уже раз двадцать бросал."],
+[J,"Улитки","Встречаются две улитки:\n— Что с тобой? Вся взъерошенная!\n— На меня черепаха напала.\n— Ужас! И как всё было?\n— Не помню. Всё произошло так быстро…"],
+[J,"Шляпа","Купил мужик шляпу. А она ему как раз."],
+[J,"Обмен","Объявление: «Меняю будильник с очень громким звонком на кровать, из которой легко вставать»."],
+[J,"Трубка","— Ты почему трубку не взял?\n— Меня с детства учили: чужого не брать."],
+[J,"Кем стать","— Дети, кем вы хотите стать?\n— Пенсионером! — говорит Вовочка.\n— Почему?\n— У дедушки каждый день выходной, и ему ещё за это платят."],
+[J,"Ночной звонок","— Алло, я тебя не разбудил?\n— Нет-нет, мне всё равно надо было вставать: телефон звонил."],
+[J,"Разговор","Жена:\n— Ты меня совсем не слушаешь!\nМуж:\n— Какое интересное начало разговора."],
+[J,"Клюёт","— Ну что, клюёт?\n— Ещё как! Весь искусанный.\n— А рыба где?\n— Так это не рыба клюёт. Это комары."],
+[J,"Комплимент","— Сколько вам лет?\n— Тридцать.\n— Ни за что не дашь! Выглядите максимум на двадцать девять."],
+[J,"Уроки","— Пап, помоги решить задачу.\n— Нет, сынок, это будет нечестно.\n— Ну хотя бы попробуй!"],
+[P,"Квадрат","Жил-был квадрат. Он был круглый.\nОб этом никто не знал.\nОднажды он стал треугольным —\nИ сам себя не узнал.",1],
+[P,"Облако","Облако купило шляпу,\nЧтобы солнце не пекло.\nА потом надело лапу\nИ ушло пешком в стекло.",1],
+[P,"Вторник","Вторник вышел из календаря\nИ ушёл гулять по крышам.\nИщем вторник с января —\nТолько шорох где-то слышим.",1],
+[P,"Чайник","Чайник думал о Вселенной,\nО пространстве и о том.\nВывод сделал он бесценный:\n«Буль-буль-буль». И лёг потом.",1],
+[P,"Рыба","Рыба вышла на балкон\nПосидеть и помолчать.\nПосмотрела на район\nИ нырнула в небо — спать.",1],
+[P,"Тишина","Я тишину повесил на гвоздь,\nЧтоб не мешала спать.\nА ночью пришёл незваный гость\nИ начал её снимать.",1],
+[P,"Носок","Пропал носок. Куда — неясно.\nБыть может, улетел на юг.\nВторой грустит у шкафа праздно\nИ чемодан пакует вдруг.",1],
+[P,"Слон","У меня в кармане слон.\nНебольшой, но очень важный.\nКаждый вечер пьёт он\nСвой компот многоэтажный.",1],
+[P,"Дождь наоборот","Сегодня дождик шёл наверх,\nИ лужи падали на тучи.\nПрохожий спрашивал у всех:\n«А так вообще бывает лучше?»",1],
+[P,"Свадьба","Вилка вышла замуж за ложку.\nНож был против — и молчал.\nПир устроили в окрошке,\nГде огурчик всех встречал.",1],
+[J,"Крокодилы","Летят два крокодила: один зелёный, другой — на север.\nВопрос: сколько весит ёжик, если зимой ему пять лет?",1],
+[J,"Облака","Встречаются два облака:\n— Ты чего такое хмурое?\n— Да вот… вторник.",1],
+[J,"Пылесос","Купил мужик пылесос. А пылесос его обратно не купил.",1],
+[J,"В баре","Заходит в бар квадратный корень из минус единицы.\nБармен:\n— Таких не обслуживаем.\n— Ничего, — отвечает корень. — Я тут чисто мнимо.",1],
+[J,"Холодильник у врача","— Доктор, мне кажется, что я холодильник.\n— Не волнуйтесь. Откройте рот… Так, кефир у вас просрочен.",1],
+[J,"Тишина б/у","Объявление: «Продаю тишину. Б/у, в хорошем состоянии. Немного шумит».",1],
+[J,"Заяц и облака","Сидит заяц на пеньке и считает облака:\n— Сорок два!\nМимо идёт волк:\n— Почему сорок два, их же больше?\n— Остальные я ещё не придумал.",1],
+[J,"Часы","— Зачем ты носишь часы на ноге?\n— Чтобы время шло.",1],
+[J,"Философ","Решил мужик стать философом. Подумал — и не стал.",1],
+[J,"Трамвай","Едет трамвай по пустыне. Навстречу — кит.\n— Вы до какой остановки? — спрашивает кит.\n— До среды, — отвечает трамвай.",1],
+[J,"Ёжик","— Почему у ёжика нет крыльев?\n— Потому что по средам он не летает.",1]
+].map((a,i)=>({id:i,k:a[0],t:a[1],x:a[2],a:!!a[3]}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get("sm-fav",[]));
+let torn=store.get("sm-torn",0);
+let filter="all",query="";
+const months=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const mNom=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const wds=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+
+$("#nP").textContent=items.filter(i=>i.k===P).length;
+$("#nJ").textContent=items.filter(i=>i.k===J).length;
+$("#nA").textContent=items.filter(i=>i.a).length;
+
+/* порядок листков: перемешан, стартует с «листка дня» */
+let seed=Math.floor(Date.now()/864e5);
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const order=items.map(i=>i.id);
+for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+let pos=torn%order.length;
+const dateFor=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
+
+const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const copyI='<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+const kindName=k=>k===P?"Стишок":"Анекдот";
+const label=i=>kindName(i.k)+(i.a?" · абсурд":"");
+
+function sheetHTML(it,d,cls){
+  return `<div class="sheet ${cls}"><div class="sh-top"><span>${mNom[d.getMonth()]} ${d.getFullYear()}</span><span class="kind">${label(it)}</span></div><div class="perf"></div>
+  <div class="sh-body"><div><div class="day">${d.getDate()}</div><div class="wd">${wds[d.getDay()]}</div></div>
+  <div><h3>${esc(it.t)}</h3><div class="txt">${esc(it.x)}</div></div></div>
+  <div class="sh-foot"><small>Листок № ${torn+1}</small><span><button class="ic${favs.has(it.id)?" on":""}" data-fav="${it.id}" aria-label="В избранное">${heart}</button><button class="ic" data-copy="${it.id}" aria-label="Скопировать">${copyI}</button></span></div></div>`;
+}
+function drawCal(){
+  const cur=items[order[pos]],nxt=items[order[(pos+1)%order.length]];
+  $("#stack").innerHTML=sheetHTML(nxt,dateFor(torn+1),"under")+sheetHTML(cur,dateFor(torn),"top");
+  $("#nT").textContent=torn;
+}
+let busy=false;
+function tear(){
+  if(busy)return;busy=true;
+  const top=$("#stack .top");
+  top.classList.add("tear");
+  setTimeout(()=>{torn++;pos=(pos+1)%order.length;store.set("sm-torn",torn);drawCal();busy=false},matchMedia("(prefers-reduced-motion: reduce)").matches?200:650);
+}
+$("#tearBtn").addEventListener("click",tear);
+$("#stack").addEventListener("click",e=>{if(!e.target.closest("button"))tear()});
+
+function drawGrid(){
+  const q=query.trim().toLowerCase();
+  const list=items.filter(i=>(filter==="all"||(filter==="fav"?favs.has(i.id):filter==="abs"?i.a:i.k===filter))&&(!q||(i.t+" "+i.x).toLowerCase().includes(q)));
+  $("#grid").innerHTML=list.length?list.map(i=>`<article class="card"><div class="hd"><span class="tag${i.k===J?" j":""}">${label(i)}</span></div><h3>${esc(i.t)}</h3><div class="txt">${esc(i.x)}</div><div class="ft"><button class="ic${favs.has(i.id)?" on":""}" data-fav="${i.id}" aria-label="В избранное">${heart}</button><button class="ic" data-copy="${i.id}" aria-label="Скопировать">${copyI}</button></div></article>`).join(""):
+  `<p class="empty">${filter==="fav"&&!q?"Здесь пока пусто. Нажмите на сердечко у любого листка — и он окажется тут.":"Ничего не нашлось. Попробуйте другое слово."}</p>`;
+}
+function setFilter(f){
+  filter=f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===f));
+  drawGrid();
+}
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>setFilter(c.dataset.f)));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>setFilter(a.dataset.go)));
+
+let tt;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+document.addEventListener("click",async e=>{
+  const f=e.target.closest("[data-fav]"),c=e.target.closest("[data-copy]");
+  if(f){const id=+f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("sm-fav",[...favs]);
+    document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>b.classList.toggle("on",favs.has(id)));
+    toast(favs.has(id)?"Добавлено в избранное":"Убрано из избранного");if(filter==="fav")drawGrid()}
+  if(c){const it=items[+c.dataset.copy];
+    try{await navigator.clipboard.writeText(it.t+"\n\n"+it.x+"\n\n— Смешинка");toast("Скопировано — можно отправлять")}catch(err){toast("Не получилось скопировать")}}
+});
+document.addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body){e.preventDefault();tear()}});
+
+
+/* сочинитель анекдотов */
+const samplerP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){return null}})();
+let made=[],ctrl=null,lastKw="",cur=null,n=0;
+const res=$("#res"),rT=$("#rT"),rX=$("#rX"),rRow=$("#rRow"),rMeta=$("#rMeta"),rCount=$("#rCount");
+function parse(t){t=String(t||"").replace(/\r/g,"").trim();const i=t.indexOf("\n");if(i<0)return{t:"Анекдот",x:t};
+  return{t:t.slice(0,i).replace(/^[#*«"\s]+|[»"*.\s]+$/g,"").replace(/^Название:\s*/i,"")||"Анекдот",x:t.slice(i).trim()}}
+function show(o){rT.textContent=o.t;rX.textContent=o.x}
+function setBusy(b){res.classList.toggle("busy",b);$("#makeBtn").disabled=b;$("#again").disabled=b;$("#makeBtn").textContent=b?"Сочиняю…":"Сочинить анекдот"}
+function fail(title,text){setBusy(false);show({t:title,x:text});rRow.hidden=true;rMeta.textContent="Не получилось";rCount.textContent=""}
+async function compose(kw){
+  kw=kw.trim().slice(0,120);
+  if(!kw){$("#kw").focus();toast("Сначала введите ключевые слова");return}
+  if(kw!==lastKw){made=[];n=0}lastKw=kw;
+  setBusy(true);rRow.hidden=true;rMeta.textContent="Сочиняю про: "+kw;rCount.textContent="";show({t:"Сочиняю",x:"Подбираю слова и придумываю концовку…"});
+  const sample=await samplerP;
+  if(!sample){fail("Сочинитель недоступен","Сочинять анекдоты может только Claude. Кнопка работает, когда сайт открыт на claude.ai и вы вошли в свой аккаунт Claude.");return}
+  if(ctrl)ctrl.abort();ctrl=new AbortController();
+  const avoid=made.length?"\nНе повторяй сюжеты и шутки этих анекдотов, придумай совсем другой поворот:\n"+made.slice(-4).map(m=>"• "+m.t+": "+m.x.slice(0,160)).join("\n"):"";
+  const prompt=`Ты — остроумный автор коротких анекдотов на русском языке.
+Сочини ОДИН новый, оригинальный, по-настоящему смешной анекдот, в котором обыгрываются ключевые слова: «${kw}».
+Правила: короткий (до 450 знаков), с неожиданной концовкой-панчлайном; добрый юмор, без мата, пошлости, политики, оскорблений и чёрного юмора; не пересказывай известные анекдоты; если ключевые слова неуместны или оскорбительны — сочини безобидный анекдот на нейтральную тему.${avoid}
+Формат ответа строго такой: первая строка — название из 1–3 слов без кавычек и точки; затем пустая строка; затем текст анекдота. Реплики диалога — каждая с новой строки и начинается с тире «—». Больше ничего не пиши.`;
+  try{
+    const r=await sample(prompt,{signal:ctrl.signal,cache:false,onText:({text})=>{if(text&&text!=="Thinking...")show(parse(text))}});
+    cur=parse(r.text);
+    if(!cur.x){fail("Не получилось","Claude не прислал текст. Попробуйте ещё раз.");return}
+    show(cur);made.push(cur);n++;
+    rMeta.textContent="Анекдот про: "+kw;rCount.textContent="вариант "+n;rRow.hidden=false;setBusy(false);
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    const c=e&&e.code;
+    if(c==="not_granted")fail("Нет разрешения","Чтобы сочинять анекдоты, разрешите странице обращаться к Claude, когда появится запрос.");
+    else if(c==="rate_limited")fail("Слишком часто","Claude просит немного передохнуть. Попробуйте через минуту.");
+    else fail("Что-то пошло не так","Не удалось сочинить анекдот. Попробуйте ещё раз чуть позже.");
+  }
+}
+$("#kwf").addEventListener("submit",e=>{e.preventDefault();compose($("#kw").value)});
+$("#again").addEventListener("click",()=>compose(lastKw||$("#kw").value));
+document.querySelectorAll("[data-kw]").forEach(b=>b.addEventListener("click",()=>{$("#kw").value=b.dataset.kw;compose(b.dataset.kw)}));
+$("#rCopy").addEventListener("click",async()=>{if(!cur)return;try{await navigator.clipboard.writeText(cur.t+"\n\n"+cur.x+"\n\n— сочинено в «Смешинке»");toast("Скопировано — можно отправлять")}catch(err){toast("Не получилось скопировать")}});
+samplerP.then(x=>{if(!x)$("#pen").textContent="Сочинитель работает, когда сайт открыт на claude.ai и вы вошли в аккаунт Claude."});
+drawCal();drawGrid();
+}
+</script>
+</body>
+</html>
