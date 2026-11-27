@@ -329,6 +329,8 @@ document.addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body
 
 
 /* сочинитель анекдотов */
+/* адрес сервера Cloudflare; пока пусто — сочиняет Claude на claude.ai */
+const API="";
 const samplerP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){return null}})();
 let made=[],ctrl=null,lastKw="",cur=null,n=0;
 const res=$("#res"),rT=$("#rT"),rX=$("#rX"),rRow=$("#rRow"),rMeta=$("#rMeta"),rCount=$("#rCount");
@@ -342,6 +344,22 @@ async function compose(kw){
   if(!kw){$("#kw").focus();toast("Сначала введите ключевые слова");return}
   if(kw!==lastKw){made=[];n=0}lastKw=kw;
   setBusy(true);rRow.hidden=true;rMeta.textContent="Сочиняю про: "+kw;rCount.textContent="";show({t:"Сочиняю",x:"Подбираю слова и придумываю концовку…"});
+  if(API){
+    if(ctrl)ctrl.abort();ctrl=new AbortController();
+    try{
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+        body:JSON.stringify({kw,avoid:made.slice(-4).map(m=>m.t+": "+m.x.slice(0,160))})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok){
+        if(r.status===429)fail("Слишком часто","Сочинитель немного устал. Попробуйте через минуту.");
+        else fail("Что-то пошло не так","Не удалось сочинить анекдот. Попробуйте ещё раз чуть позже.");
+        return}
+      cur=parse(d.text);
+      if(!cur.x){fail("Не получилось","Анекдот не сочинился. Попробуйте ещё раз.");return}
+      show(cur);made.push(cur);n++;
+      rMeta.textContent="Анекдот про: "+kw;rCount.textContent="вариант "+n;rRow.hidden=false;setBusy(false);
+    }catch(e){if(e&&e.name==="AbortError")return;fail("Нет связи","Не удалось связаться с сочинителем. Проверьте интернет и попробуйте ещё раз.")}
+    return}
   const sample=await samplerP;
   if(!sample){fail("Сочинитель недоступен","Сочинять анекдоты может только Claude. Кнопка работает, когда сайт открыт на claude.ai и вы вошли в свой аккаунт Claude.");return}
   if(ctrl)ctrl.abort();ctrl=new AbortController();
@@ -368,7 +386,7 @@ $("#kwf").addEventListener("submit",e=>{e.preventDefault();compose($("#kw").valu
 $("#again").addEventListener("click",()=>compose(lastKw||$("#kw").value));
 document.querySelectorAll("[data-kw]").forEach(b=>b.addEventListener("click",()=>{$("#kw").value=b.dataset.kw;compose(b.dataset.kw)}));
 $("#rCopy").addEventListener("click",async()=>{if(!cur)return;try{await navigator.clipboard.writeText(cur.t+"\n\n"+cur.x+"\n\n— сочинено в «Смешинке»");toast("Скопировано — можно отправлять")}catch(err){toast("Не получилось скопировать")}});
-samplerP.then(x=>{if(!x)$("#pen").textContent="Сочинитель работает, когда сайт открыт на claude.ai и вы вошли в аккаунт Claude."});
+samplerP.then(x=>{if(!x&&!API)$("#pen").textContent="Сочинитель работает, когда сайт открыт на claude.ai и вы вошли в аккаунт Claude."});
 drawCal();drawGrid();
 }
 </script>
